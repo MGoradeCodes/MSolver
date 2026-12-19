@@ -23,7 +23,9 @@ std::ostream& operator<<(std::ostream& os, TokenType type) {
 }
 
 int main() {
-    std::string expr = "3 + 4 * (2*5)";
+    std::cout << "Please Enter an Expression: ";
+    std::string expr;
+    std::getline(std::cin, expr);
 
     try {
         std::vector<Token> tokens = tokenize(expr);
