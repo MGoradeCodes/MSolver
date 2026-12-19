@@ -3,6 +3,23 @@
 #include <iostream>
 
 
+int getPrecedence(const std::string& op) {
+    if (op == "+" || op == "-") return 1;
+    if (op == "*" || op == "/" || op == "%") return 2;
+    if (op == "^") return 3;
+    return 0;
+}
+
+
+bool isOperator(TokenType type) {
+    return type == TokenType::PLUS || type == TokenType::MINUS ||
+           type == TokenType::MULTIPLY || type == TokenType::DIVIDE;
+}
+
+bool isRightAssociative(const std::string& op) {
+    return op == "^";
+}
+
 std::vector<Token> tokenize(std::string s) {
     std::vector<Token> res;
 
@@ -55,4 +72,128 @@ std::vector<Token> tokenize(std::string s) {
     }
     res.push_back(Token{TokenType::END, ""});
     return res;
+}
+
+
+std::deque<Token> shuntingYard(const std::vector<Token>& tokens){
+    std::deque<Token> outputQueue;
+    std::stack<Token> operatorStack;
+    for(const auto& token : tokens){
+        if(token.type == TokenType::END){
+            break;
+        }
+        switch(token.type){
+            case TokenType::NUMBER:
+            { 
+                outputQueue.push_back(token);
+                break;
+            }
+            case TokenType::PLUS:
+            case TokenType::MINUS:
+            case TokenType::MULTIPLY:
+            case TokenType::DIVIDE:
+            {
+                int p1 = getPrecedence(token.value);
+                bool isRightAss = isRightAssociative(token.value);
+
+                //EDGE CASE OF EQUAL PRECIDESCE OR THE RIGHT ASSOC
+                while(!operatorStack.empty() && isOperator(operatorStack.top().type)){
+                    int p2 = getPrecedence(operatorStack.top().value);
+                    if(!isRightAss && p1 <= p2 || isRightAss && p1 < p2){
+                        outputQueue.push_back(operatorStack.top());
+                        operatorStack.pop();
+                    }
+                    else{
+                        break;
+                    }
+                }
+
+                operatorStack.push(token);
+                break;
+
+            }
+            case TokenType::LEFT_PAREN:
+            {
+                operatorStack.push(token);
+                break;
+            }
+            case TokenType::RIGHT_PAREN:
+            {
+                while(!operatorStack.empty() && operatorStack.top().type != TokenType::LEFT_PAREN){
+                    outputQueue.push_back(operatorStack.top());
+                    operatorStack.pop();
+                }
+                if(operatorStack.empty()){
+                    throw std::runtime_error("Mismatched parentheses: missing '('");
+                }
+                operatorStack.pop();
+                break;
+            }
+            default:
+            {
+                throw std::runtime_error("Unexpected token in shuntingYard: " + token.value);
+            }
+        }
+
+    }
+    while (!operatorStack.empty()) {
+        if (operatorStack.top().type == TokenType::LEFT_PAREN) {
+            throw std::runtime_error("Mismatched parentheses: extra '('");
+        }
+        outputQueue.push_back(operatorStack.top());
+        operatorStack.pop();
+    }
+    return outputQueue;
+}
+
+
+double evaluateRPN(const std::deque<Token>& rpn){
+    std::stack<double> valuestk;
+    for(const auto& token : rpn){
+        switch(token.type){
+            case TokenType::NUMBER:
+            {
+                valuestk.push(std::stod(token.value));
+                break;
+            }
+
+            case TokenType::PLUS:
+            case TokenType::MINUS:
+            case TokenType::MULTIPLY:
+            case TokenType::DIVIDE:
+            {
+                if (valuestk.size() < 2) {
+                    throw std::runtime_error("Invalid expression: insufficient operands for " + token.value);
+                }
+                double right = valuestk.top();
+                valuestk.pop();
+                double left = valuestk.top();
+                valuestk.pop();
+
+                switch (token.type) {
+                    case TokenType::PLUS:     valuestk.push(left + right); break;
+                    case TokenType::MINUS:    valuestk.push(left - right); break;
+                    case TokenType::MULTIPLY: valuestk.push(left * right); break;
+                    case TokenType::DIVIDE:
+                        if (right == 0.0) {
+                            throw std::runtime_error("Division by zero");
+                        }
+                        valuestk.push(left / right);
+                        break;
+                    default: break;
+                }
+                break;
+            }
+            default:
+            {
+                throw std::runtime_error("Unexpected token in evaluateRPN: " + token.value);
+            }
+        }
+
+
+    }
+    if (valuestk.size() != 1) {
+            throw std::runtime_error("Invalid expression: leftover values on stack");
+    }
+    return valuestk.top();
 }

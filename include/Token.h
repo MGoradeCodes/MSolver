@@ -1,30 +1,39 @@
+#pragma once
+
+#include <iostream>
 #include <vector>
 #include <string>
-#include <stdexcept>
+#include <stack>
+#include <cmath>
 #include <cctype>
+#include <stdexcept>
+#include <deque>
 
-enum class TokenType {
+enum class TokenType
+{
     NUMBER,
-
+    IDENTIFIER,
+    FUNCTION,
     PLUS,
     MINUS,
+    UNARY_MINUS,
     MULTIPLY,
     DIVIDE,
-
+    MODULO,
+    POWER,
     LEFT_PAREN,
     RIGHT_PAREN,
-
-    END,
-    INVALID
+    COMMA,
+    INVALID,
+    END
 };
 
-struct Token {
+struct Token
+{
     TokenType type;
     std::string value;
 };
 
-
 std::vector<Token> tokenize(std::string s);
-
-
-
+double evaluateRPN(const std::deque<Token>& rpn);
+std::deque<Token> shuntingYard(const std::vector<Token>& tokens);
