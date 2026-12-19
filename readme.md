@@ -1,70 +1,44 @@
 # MSolver
+### Version 0.1.0
 
-A lightweight mathematical expression solver written in C++.
-
-MSolver is a small library project built around the **Shunting Yard Algorithm** to convert mathematical expressions into Reverse Polish Notation (RPN), followed by stack-based evaluation.
-
-Currently in its early development stage.
+A C++ mathematical expression solver using the Shunting Yard algorithm and Reverse Polish Notation (RPN).
 
 ## Features
 
-- Tokenization of mathematical expressions.
-- Infix to Reverse Polish Notation (RPN) conversion.
-- Operator precedence handling.
-- Operator associativity handling.
-- Parenthesized expressions.
-- Basic arithmetic operations:
+- Tokenizes mathematical expressions.
+- Converts infix expressions to Reverse Polish Notation (RPN).
+- Evaluates RPN expressions using a stack.
+- Handles operator precedence and parentheses.
+- Supports basic arithmetic:
   - Addition (`+`)
   - Subtraction (`-`)
   - Multiplication (`*`)
   - Division (`/`)
-- Division-by-zero detection.
-- Basic expression validation.
+- Detects division by zero and invalid expressions.
 
 ## How It Works
 
-MSolver uses two main stages:
-
-**1. Shunting Yard Algorithm**
-
-The input expression is processed and converted from standard infix notation into RPN.
+MSolver uses the **Shunting Yard algorithm** to convert an infix expression into RPN. The resulting expression is then evaluated using a stack.
 
 For example:
 
 ```text
-3 + 4 * (2 * 5)
+Input:  3 + 4 * (2 * 5)
+RPN:    3 4 2 5 * * +
+Output: 43
 ```
 
-Becomes:
+## Build
 
-```text
-3 4 2 5 * * +
-```
+### Requirements
+- C++17 compatible compiler
+- CMake 3.16 or newer
 
-**2. RPN Evaluation**
-
-The resulting RPN expression is evaluated using a stack, applying operators to their respective operands.
-
-Result:
-
-```text
-43
-```
-
-## Building
-
-MSolver uses CMake and requires a C++17-compatible compiler.
-
-Clone the repository:
+### Instructions
 
 ```bash
 git clone https://github.com/MGoradeCodes/MSolver.git
 cd MSolver
-```
-
-Configure and build:
-
-```bash
 cmake -S . -B build
 cmake --build build
 ```
@@ -79,17 +53,12 @@ MSolver/
 │   ├── main.cpp
 │   ├── token.cpp
 │   └── procedure.md
-├── CMakeLists.txt
-└── README.md
+└── CMakeLists.txt
 ```
 
 ## Current Limitations
 
-This is the first version of MSolver. It currently supports basic arithmetic expressions.
-
-Features such as mathematical functions, variables, and more advanced operators are not implemented yet.
-
-The project is actively being developed.
+MSolver is currently an early development version. Function support, advanced operators, and additional mathematical operations are not fully implemented yet.
 
 ## License
 
