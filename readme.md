@@ -1,4 +1,9 @@
 # MSolver
+
+<p align="center">
+  <img src="images/MSOLVER_LOGO.svg" alt="MSolver Logo" width="180">
+</p>
+
 ### Version 0.1.0
 
 A C++ mathematical expression solver using the Shunting Yard algorithm and Reverse Polish Notation (RPN).
@@ -47,6 +52,8 @@ cmake --build build
 
 ```text
 MSolver/
+├── images/
+│   └── logo.png
 ├── include/
 │   └── Token.h
 ├── src/
