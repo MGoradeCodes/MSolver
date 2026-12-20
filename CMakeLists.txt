@@ -1,16 +1,21 @@
 cmake_minimum_required(VERSION 3.16)
-project(MSolver LANGUAGES C CXX)
+project(MSolver VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 
-set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+add_library(MSolver src/token.cpp)
+add_library(MSolver::MSolver ALIAS MSolver)
 
-# 1. Create the target first
-add_executable(MSolver 
-    src/main.cpp
-    src/token.cpp
+
+target_include_directories(MSolver PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
 
-target_include_directories(MSolver PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+    add_executable(MSolver_cli src/main.cpp)
+    target_link_libraries(MSolver_cli PRIVATE MSolver)
+endif()
