@@ -143,7 +143,7 @@ std::vector<Token> tokenize(std::string s)
         }
         else if(std::isalnum(s[i])){
             std::string func;
-            while(i < s.size() && std::isalpha(s[i])){
+            while(i < s.size() && std::isalnum(s[i])){
                 func+=s[i];
                 ++i;
             }
