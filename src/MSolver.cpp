@@ -10,17 +10,33 @@ using TT = TokenType;
 
 constexpr double PI = 3.14159265358979323846;
 
-double degreesToRadians(double degrees) {
-    return degrees * (PI / 180.0);
+double degreesToRadians(double degree) {
+    return degree * (PI / 180.0);
 }
 
+double radiansToDegrees(double radians) {
+    return radians * (180.0 / PI);
+}
+
+// Math stuff....
 const std::unordered_map<std::string, std::function<double(double)>> mathFunctions = {
     {"sin",   [](double x) { return std::sin(degreesToRadians(x)); }},
     {"cos",   [](double x) { return std::cos(degreesToRadians(x)); }},
-    {"tan",   [](double x) { return std::tan(degreesToRadians(x)); }},
-    {"asin",  [](double x) { return std::asin(degreesToRadians(x)); }},
-    {"acos",  [](double x) { return std::acos(degreesToRadians(x)); }},
-    {"atan",  [](double x) { return std::atan(degreesToRadians(x)); }},
+    {"tan",   [](double x) {
+        if (std::fmod(std::abs(x), 180.0) == 90.0) {
+            throw std::runtime_error("Tangent undefined at 90 + 180k degrees");
+        }
+        return std::tan(degreesToRadians(x));
+    }},
+    {"asin",  [](double x) {
+        if (x < -1.0 || x > 1.0) throw std::runtime_error("asin domain error: input must be in [-1, 1]");
+        return radiansToDegrees(std::asin(x));
+    }},
+    {"acos",  [](double x) {
+        if (x < -1.0 || x > 1.0) throw std::runtime_error("acos domain error: input must be in [-1, 1]");
+        return radiansToDegrees(std::acos(x));
+    }},
+    {"atan",  [](double x) { return radiansToDegrees(std::atan(x)); }},
     {"sqrt",  [](double x) {
         if (x < 0.0) throw std::runtime_error("Square root of negative number");
         return std::sqrt(x);
@@ -33,7 +49,11 @@ const std::unordered_map<std::string, std::function<double(double)>> mathFunctio
         if (x <= 0.0) throw std::runtime_error("Logarithm of non-positive number");
         return std::log10(x);
     }},
-    {"exp",   [](double x) { return std::exp(x); }},
+    {"exp",   [](double x) {
+        double res = std::exp(x);
+        if (std::isinf(res)) throw std::runtime_error("Exponential overflow");
+        return res;
+    }},
     {"abs",   [](double x) { return std::abs(x); }}
 };
 
@@ -49,7 +69,7 @@ int getPrecedence(const std::string& op) {
 
 bool isOperator(TokenType type) {
     return type == TokenType::PLUS || type == TokenType::MINUS ||
-           type == TokenType::UNARY_PLUS || type == TokenType::UNARY_MINUS ||
+           type == TokenType::UNARY_PLUS || type == TokenType::UNARY_MINUS || type == TokenType::POWER ||
            type == TokenType::MULTIPLY || type == TokenType::DIVIDE;
 }
 
@@ -61,6 +81,7 @@ bool expectsUnary(const std::vector<Token> &res)
     TokenType last = res.back().type;
     return last == TokenType::LEFT_PAREN ||
            last == TokenType::PLUS ||
+           last == TokenType::POWER ||
            last == TokenType::MINUS ||
            last == TokenType::UNARY_PLUS ||
            last == TokenType::UNARY_MINUS ||
@@ -120,7 +141,7 @@ std::vector<Token> tokenize(std::string s)
         {
             throw std::runtime_error("Unexpected decimal point");
         }
-        else if(std::isalpha(s[i])){
+        else if(std::isalnum(s[i])){
             std::string func;
             while(i < s.size() && std::isalpha(s[i])){
                 func+=s[i];
@@ -163,6 +184,9 @@ std::vector<Token> tokenize(std::string s)
             case ')':
                 res.push_back(Token{TokenType::RIGHT_PAREN, ")"});
                 break;
+            case '^':
+                res.push_back(Token{TokenType::POWER, "^"});
+                break;
             default:
                 throw std::runtime_error(std::string("Unexpected character: ") + s[i]);
             }
@@ -193,6 +217,7 @@ std::deque<Token> shuntingYard(const std::vector<Token> &tokens)
         case TokenType::MINUS:
         case TokenType::MULTIPLY:
         case TokenType::UNARY_MINUS:
+        case TokenType::POWER:
         case TokenType::UNARY_PLUS:
         case TokenType::DIVIDE:
         {
@@ -281,6 +306,7 @@ double evaluateRPN(const std::deque<Token> &rpn)
         case TokenType::MINUS:
         case TokenType::MULTIPLY:
         case TokenType::DIVIDE:
+        case TokenType::POWER:
         {
             if (valuestk.size() < 2)
             {
@@ -309,6 +335,11 @@ double evaluateRPN(const std::deque<Token> &rpn)
                 }
                 valuestk.push(left / right);
                 break;
+            case TokenType::POWER:
+            {
+                valuestk.push(std::pow(left, right));
+                break;
+            }
             default:
                 break;
             }
