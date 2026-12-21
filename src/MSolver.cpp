@@ -2,7 +2,38 @@
 
 #include <iostream>
 
+#include<cmath>
+#include <unordered_map>
+#include <functional>
+
 using TT = TokenType;
+
+constexpr double PI = 3.14159265358979323846;
+
+const std::unordered_map<std::string, std::function<double(double)>> mathFunctions = {
+    {"sin",   [](double x) { return std::sin(x); }},
+    {"cos",   [](double x) { return std::cos(x); }},
+    {"tan",   [](double x) { return std::tan(x); }},
+    {"asin",  [](double x) { return std::asin(x); }},
+    {"acos",  [](double x) { return std::acos(x); }},
+    {"atan",  [](double x) { return std::atan(x); }},
+    {"sqrt",  [](double x) {
+        if (x < 0.0) throw std::runtime_error("Square root of negative number");
+        return std::sqrt(x);
+    }},
+    {"log",   [](double x) {
+        if (x <= 0.0) throw std::runtime_error("Logarithm of non-positive number");
+        return std::log(x);
+    }},
+    {"log10", [](double x) {
+        if (x <= 0.0) throw std::runtime_error("Logarithm of non-positive number");
+        return std::log10(x);
+    }},
+    {"exp",   [](double x) { return std::exp(x); }},
+    {"abs",   [](double x) { return std::abs(x); }}
+};
+
+
 
 int getPrecedence(const std::string& op) {
     if (op == "+" || op == "-") return 1;
@@ -85,6 +116,15 @@ std::vector<Token> tokenize(std::string s)
         {
             throw std::runtime_error("Unexpected decimal point");
         }
+        else if(std::isalpha(s[i])){
+            std::string func;
+            while(i < s.size() && std::isalpha(s[i])){
+                func+=s[i];
+                ++i;
+            }
+            res.push_back(Token{TokenType::FUNCTION, func});
+            --i;
+        }
         else
         {
             switch (s[i])
@@ -127,7 +167,9 @@ std::vector<Token> tokenize(std::string s)
     res.push_back(Token{TokenType::END, ""});
     return res;
 }
-
+double degreesToRadians(double degrees) {
+    return degrees * (PI / 180.0);
+}
 std::deque<Token> shuntingYard(const std::vector<Token> &tokens)
 {
     std::deque<Token> outputQueue;
@@ -178,6 +220,11 @@ std::deque<Token> shuntingYard(const std::vector<Token> &tokens)
             operatorStack.push(token);
             break;
         }
+        case TT::FUNCTION:
+        {
+            operatorStack.push(token);
+            break;
+        }
         case TokenType::RIGHT_PAREN:
         {
             while (!operatorStack.empty() && operatorStack.top().type != TokenType::LEFT_PAREN)
@@ -190,6 +237,11 @@ std::deque<Token> shuntingYard(const std::vector<Token> &tokens)
                 throw std::runtime_error("Mismatched parentheses: missing '('");
             }
             operatorStack.pop();
+            if (!operatorStack.empty() && operatorStack.top().type == TT::FUNCTION)
+            {
+                outputQueue.push_back(operatorStack.top());
+                operatorStack.pop();
+            }
             break;
         }
         default:
@@ -258,6 +310,21 @@ double evaluateRPN(const std::deque<Token> &rpn)
             default:
                 break;
             }
+            break;
+        }
+        case TokenType::FUNCTION:
+        {
+            if (valuestk.empty()) {
+                throw std::runtime_error("Invalid expression: missing argument for " + token.value);
+            }
+            auto it = mathFunctions.find(token.value);
+            if(it == mathFunctions.end()){
+                throw std::runtime_error("Could not find token function: " + token.value);
+            }
+            double arg = valuestk.top();
+            valuestk.pop();
+            
+            valuestk.push(it->second(degreesToRadians(arg)));
             break;
         }
         case TokenType::UNARY_PLUS:
