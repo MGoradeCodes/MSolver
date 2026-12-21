@@ -17,6 +17,7 @@ enum class TokenType
     PLUS,
     MINUS,
     UNARY_MINUS,
+    UNARY_PLUS,
     MULTIPLY,
     DIVIDE,
     MODULO,
