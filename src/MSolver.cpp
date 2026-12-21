@@ -10,13 +10,17 @@ using TT = TokenType;
 
 constexpr double PI = 3.14159265358979323846;
 
+double degreesToRadians(double degrees) {
+    return degrees * (PI / 180.0);
+}
+
 const std::unordered_map<std::string, std::function<double(double)>> mathFunctions = {
-    {"sin",   [](double x) { return std::sin(x); }},
-    {"cos",   [](double x) { return std::cos(x); }},
-    {"tan",   [](double x) { return std::tan(x); }},
-    {"asin",  [](double x) { return std::asin(x); }},
-    {"acos",  [](double x) { return std::acos(x); }},
-    {"atan",  [](double x) { return std::atan(x); }},
+    {"sin",   [](double x) { return std::sin(degreesToRadians(x)); }},
+    {"cos",   [](double x) { return std::cos(degreesToRadians(x)); }},
+    {"tan",   [](double x) { return std::tan(degreesToRadians(x)); }},
+    {"asin",  [](double x) { return std::asin(degreesToRadians(x)); }},
+    {"acos",  [](double x) { return std::acos(degreesToRadians(x)); }},
+    {"atan",  [](double x) { return std::atan(degreesToRadians(x)); }},
     {"sqrt",  [](double x) {
         if (x < 0.0) throw std::runtime_error("Square root of negative number");
         return std::sqrt(x);
@@ -167,9 +171,7 @@ std::vector<Token> tokenize(std::string s)
     res.push_back(Token{TokenType::END, ""});
     return res;
 }
-double degreesToRadians(double degrees) {
-    return degrees * (PI / 180.0);
-}
+
 std::deque<Token> shuntingYard(const std::vector<Token> &tokens)
 {
     std::deque<Token> outputQueue;
@@ -323,8 +325,7 @@ double evaluateRPN(const std::deque<Token> &rpn)
             }
             double arg = valuestk.top();
             valuestk.pop();
-            
-            valuestk.push(it->second(degreesToRadians(arg)));
+            valuestk.push(it->second((arg)));
             break;
         }
         case TokenType::UNARY_PLUS:
